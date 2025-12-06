@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  
+  mysql:
+    image: mysql:8.0
+    container_name: p51_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 123
+      MYSQL_DATABASE: genai_projects
+      MYSQL_USER: p51user
+      MYSQL_PASSWORD: 123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  backend:
+    build: ./backend
+    container_name: p51_backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: mysql
+      DB_USER: p51user
+      DB_PASSWORD: yourpassword
+      DB_NAME: genai_projects
+      JWT_SECRET: mysecret
+    depends_on:
+      - mysql
+
+  frontend:
+    build: ./frontend
+    container_name: p51_frontend
+    restart: always
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE_URL=http://localhost:3000/api
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
